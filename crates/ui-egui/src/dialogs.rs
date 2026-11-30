@@ -127,7 +127,7 @@ fn window(app: &mut SlideApp, ctx: &egui::Context, d: &mut Dialog, open: &mut bo
 
 /// After a dialog's frame: keep it, put Preferences back on Esc, or return to the dialog it came from.
 fn finish(app: &mut SlideApp, ctx: &egui::Context, d: Dialog, open: bool, close: bool) {
-    let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape));
+    let escape = crate::framework::escape_pressed(ctx);
     if open && !close && !escape {
         app.dialog = Some(d);
     } else if !close && d.id == "preferences" {
@@ -324,7 +324,7 @@ fn color_label(v: &Value) -> String {
 fn choice(ui: &mut Ui, d: &mut Dialog, salt: &str, name: &str, key: &str, choices: &[(&str, &str)]) {
     let cur = d.get(key, "");
     let label = choices.iter().find(|(v, _)| *v == cur).map(|(_, l)| *l).unwrap_or(cur.as_str());
-    let combo = craft_ui::ComboBox::from_id_salt(salt).selected_text(label).width(140.0).show_ui(ui, |ui| {
+    let combo = egui::ComboBox::from_id_salt(salt).selected_text(label).width(140.0).show_ui(ui, |ui| {
         for (v, l) in choices {
             if ui.selectable_label(cur == *v, *l).clicked() {
                 d.fields.insert((*key).into(), (*v).into());
